@@ -1,0 +1,14 @@
+# Node / frontend build
+frontend/node_modules/
+frontend/dist/
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+
+# Simulation / synthesis build products (logs and reports under data/runs are
+# kept as gate evidence; only compiled binaries are ignored).
+data/runs/*.vvp
+*.vcd

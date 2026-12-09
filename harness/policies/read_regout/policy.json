@@ -1,0 +1,25 @@
+{
+  "id": "read_regout",
+  "name": "下一拍窗 · registered 读出寄存器",
+  "window_authority": "next_cycle",
+  "collect_rule": "settle_after_pop_edge",
+  "description": "读口经输出寄存器：弹出请求当拍读口仍是上一次输出（首弹为复位字面 0x00），不得当作新队首入账；对拍必须等到弹出沿之后下一拍的稳定值才收字。",
+  "rtl": {
+    "module": "sync_fifo_regout",
+    "wrapper_of": "sync_fifo",
+    "param": "READ_REG",
+    "param_value": 1,
+    "storage_read": "always @(posedge clk) if (rd_pop) rdata_r <= mem[raddr]; assign rdata = rdata_r"
+  },
+  "fixture_role": "ro",
+  "canonical_collect_phase": "post1",
+  "per_pop_collect_phase": "pop_post",
+  "same_cycle_word_on_canonical_edge": "0x00",
+  "authoritative_first_word": "0xff",
+  "wrong_window_rule": "same_cycle",
+  "wrong_window_first_word": "0x00",
+  "scope_notes": [
+    "仅覆盖非空稳态弹出；空队同拍直通不在本档范围",
+    "不引入半字拼装；同址读写冲突不混入窗权夹具"
+  ]
+}

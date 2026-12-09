@@ -1,0 +1,24 @@
+{
+  "id": "read_showahead",
+  "name": "当拍窗 · show-ahead 组合读队首",
+  "window_authority": "same_cycle",
+  "collect_rule": "request_cycle_sample",
+  "description": "非空时弹出请求拉起的同一拍，读口组合输出当前队首；对拍只认弹出请求当拍的稳定读口字，不得延后到弹出沿之后。",
+  "rtl": {
+    "module": "sync_fifo",
+    "param": "READ_REG",
+    "param_value": 0,
+    "storage_read": "assign rdata = mem[raddr]"
+  },
+  "fixture_role": "sa",
+  "canonical_collect_phase": "req_same",
+  "per_pop_collect_phase": "pop_req",
+  "same_cycle_word_on_canonical_edge": "0xff",
+  "authoritative_first_word": "0xff",
+  "wrong_window_rule": "next_cycle",
+  "wrong_window_first_word": "0xa5",
+  "scope_notes": [
+    "仅覆盖非空稳态弹出；空队同拍直通不在本档范围",
+    "不引入半字拼装；同址读写冲突不混入窗权夹具"
+  ]
+}

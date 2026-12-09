@@ -29,6 +29,9 @@ def ui_only(payload: dict) -> dict:
     }
     if payload.get("table") is not None:
         out["table"] = payload["table"]
+    # 窗权页/波形页的多张对照表（政策、节选、错窗、翻面、隔离）。
+    if payload.get("tables") is not None:
+        out["tables"] = payload["tables"]
     if payload.get("report"):
         out["report"] = payload["report"]
     if "ok" in payload:
@@ -62,6 +65,16 @@ def api_wave():
 @app.get("/api/scoreboard")
 def api_scoreboard():
     return ui_only(suite.scoreboard_view())
+
+
+@app.get("/api/window")
+def api_window():
+    return ui_only(suite.window_view())
+
+
+@app.post("/api/window")
+def api_window_run():
+    return ui_only(suite.run_window())
 
 
 @app.get("/api/flags")

@@ -14,6 +14,7 @@ async function api(path, opts) {
 const NAV = [
   ["/", "器件一览"],
   ["/wave", "波形节选"],
+  ["/window", "窗权对照"],
   ["/scoreboard", "读写对拍"],
   ["/flags", "满空灯位"],
   ["/levels", "水位刻度"],
@@ -49,25 +50,56 @@ function Board({ title, data, err, busy, onRefresh, extra }) {
       )}
       {data?.report && <div className="report">{data.report}</div>}
       {data?.table?.headers && (
-        <table>
-          <thead>
-            <tr>
-              {data.table.headers.map((h) => (
-                <th key={h}>{h}</th>
-              ))}
-            </tr>
-          </thead>
-          <tbody>
-            {(data.table.rows || []).map((row, i) => (
-              <tr key={i}>
-                {row.map((cell, j) => (
-                  <td key={j}>{cell}</td>
+        <div className="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                {data.table.headers.map((h) => (
+                  <th key={h}>{h}</th>
                 ))}
               </tr>
-            ))}
-          </tbody>
-        </table>
+            </thead>
+            <tbody>
+              {(data.table.rows || []).map((row, i) => (
+                <tr key={i}>
+                  {row.map((cell, j) => (
+                    <td key={j}>{cell}</td>
+                  ))}
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
       )}
+      {(data?.tables || []).map((tbl, ti) => (
+        <div className="subtable" key={tbl.key || ti}>
+          {tbl.title && <h3>{tbl.title}</h3>}
+          {tbl.headers && (
+            <div className="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    {tbl.headers.map((h, hi) => (
+                      <th key={hi}>{h}</th>
+                    ))}
+                  </tr>
+                </thead>
+                <tbody>
+                  {(tbl.rows || []).map((row, ri) => (
+                    <tr key={ri}>
+                      {row.map((cell, ci) => (
+                        <td key={ci} className={String(cell).includes("★") ? "mark-cell" : ""}>
+                          {cell}
+                        </td>
+                      ))}
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
+        </div>
+      ))}
     </section>
   );
 }
@@ -111,6 +143,55 @@ function WavePage() {
       extra={
         <button type="button" disabled={busy} onClick={load}>
           跑波形
+        </button>
+      }
+    />
+  );
+}
+
+function WindowPage() {
+  const [data, setData] = useState(null);
+  const [err, setErr] = useState("");
+  const [busy, setBusy] = useState(false);
+
+  const loadGet = useCallback(async () => {
+    setBusy(true);
+    setErr("");
+    try {
+      setData(await api("/api/window"));
+    } catch (e) {
+      setErr(String(e.message || e));
+    } finally {
+      setBusy(false);
+    }
+  }, []);
+
+  const runFixture = useCallback(async () => {
+    setBusy(true);
+    setErr("");
+    try {
+      setData(await api("/api/window", { method: "POST", body: "{}" }));
+    } catch (e) {
+      setErr(String(e.message || e));
+    } finally {
+      setBusy(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    loadGet();
+  }, [loadGet]);
+
+  return (
+    <Board
+      title="弹窗窗权"
+      data={data}
+      err={err}
+      busy={busy}
+      onRefresh={loadGet}
+      extra={
+        <button type="button" disabled={busy} onClick={runFixture}>
+          跑窗权夹具
         </button>
       }
     />
@@ -206,6 +287,7 @@ export default function App() {
       <Routes>
         <Route path="/" element={<CatalogPage />} />
         <Route path="/wave" element={<WavePage />} />
+        <Route path="/window" element={<WindowPage />} />
         <Route path="/scoreboard" element={<ScorePage />} />
         <Route path="/flags" element={<FlagsPage />} />
         <Route path="/levels" element={<LevelsPage />} />
